@@ -1,0 +1,92 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   src/index.css
+   Global stylesheet — loaded once in main.jsx and applies everywhere.
+
+   STRUCTURE:
+   1. @tailwind directives — injects Tailwind's generated CSS
+   2. Google Fonts import  — loads the Inter font family
+   3. Base resets          — small tweaks applied to HTML elements globally
+   4. Custom utilities     — any one-off classes not covered by Tailwind
+─────────────────────────────────────────────────────────────────────────────── */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* ── 1. TAILWIND LAYERS ──────────────────────────────────────────────────── */
+/* These three lines are required by Tailwind. They inject:
+   - base:       CSS resets (normalize)
+   - components: pre-built component classes (if any plugins add them)
+   - utilities:  all the utility classes like p-4, text-sm, bg-primary, etc. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+/* ── 3. BASE STYLES ──────────────────────────────────────────────────────── */
+/* The @layer base directive means Tailwind includes these in its "base" layer,
+   which ensures they can be overridden by utility classes if needed. */
+@layer base {
+  /* Apply a consistent box-sizing model to every element.
+     border-box: padding and border are included in the element's total width. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Set the page background and default font on the root elements.
+     `font-sans` in tailwind.config.js resolves to "Inter, ui-sans-serif, ..."
+     `text-text-primary` is our gray-900 — dark text for readability. */
+  html,
+  body {
+    @apply bg-background font-sans text-text-primary;
+    /* Smooth font rendering on macOS */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Remove default margin on headings and paragraphs so we control spacing
+     entirely through Tailwind utility classes. */
+  h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+  }
+
+  /* Make images block-level by default to eliminate the "inline gap" below them */
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Consistent button cursor */
+  button {
+    cursor: pointer;
+  }
+}
+
+
+/* ── 4. CUSTOM UTILITIES ─────────────────────────────────────────────────── */
+/* Any utility that Tailwind doesn't provide out of the box goes here.
+   We use @layer utilities so Tailwind knows these can be overridden. */
+@layer utilities {
+  /* Two-line text truncation with ellipsis.
+     Used in ProductCard to clamp product names to 2 lines. */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Smooth scrollbar on webkit browsers (Chrome, Safari) */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+}
