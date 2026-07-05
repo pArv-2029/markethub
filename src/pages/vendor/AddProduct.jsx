@@ -23,7 +23,7 @@
 //   the payload as { images: [{ image_url, is_primary, display_order }] }.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Upload, X, ImagePlus, ChevronLeft, AlertCircle } from "lucide-react";
 import toast from "react-hot-toast";
