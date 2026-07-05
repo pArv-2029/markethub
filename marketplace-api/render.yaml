@@ -42,7 +42,7 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true       # Render auto-generates a secure random value
       - key: CORS_ORIGINS
-        value: "https://markethub-two-khaki.vercel.app"   # locked to Vercel frontend
+        value: "https://markethub-two-khaki.vercel.app,http://localhost:5173,http://localhost:5174"
 
 # ── Postgres database ─────────────────────────────────────────────────────────
 databases:
