@@ -32,14 +32,14 @@ class Config:
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
     # ── CORS ──────────────────────────────────────────────────────────────────
-    # In production: set CORS_ORIGINS env var to the Vercel frontend URL
-    # e.g. CORS_ORIGINS=https://markethub.vercel.app
-    # Comma-separate multiple origins if needed.
-    # If the env var is not set (or set to "*"), all origins are allowed —
-    # which is safe for now until the Vercel URL is known.
-    _cors_env = os.getenv("CORS_ORIGINS", "*")
+    # Allowed CORS origins.
+    # Reads from the CORS_ORIGINS env var (comma-separated list).
+    # Defaults to the Vercel frontend URL when the env var is not set.
+    # For local dev, set CORS_ORIGINS=http://localhost:5173 in marketplace-api/.env
+    _cors_env = os.getenv("CORS_ORIGINS", "https://markethub-two-khaki.vercel.app")
     if _cors_env == "*":
         CORS_ORIGINS = "*"
     else:
-        # Split "https://a.vercel.app,http://localhost:5173" → list
+        # Split comma-separated string → list, e.g.:
+        # "https://markethub-two-khaki.vercel.app,http://localhost:5173"
         CORS_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()]
