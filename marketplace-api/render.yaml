@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# marketplace-api/render.yaml
+#
+# Render Blueprint — declares the web service configuration.
+# Commit this file and Render will pick it up automatically.
+#
+# Docs: https://render.com/docs/blueprint-spec
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: markethub-api
+    runtime: python
+    rootDir: marketplace-api        # relative to the repo root
+
+    # ── Build ────────────────────────────────────────────────────────────────
+    # Runs once on every deploy before the service starts.
+    buildCommand: pip install -r requirements.txt
+
+    # ── Release (runs AFTER build, BEFORE the new instance goes live) ────────
+    # flask db upgrade applies any pending Alembic migrations to the DB.
+    # This ensures the schema is always in sync when Render restarts the app.
+    releaseCommand: flask db upgrade
+
+    # ── Start ────────────────────────────────────────────────────────────────
+    # gunicorn serves the Flask app in production.
+    # "app:app" means: from app.py, use the object named `app`.
+    # --workers 2 is safe for Render's free tier (512 MB RAM).
+    # --timeout 120 gives slow DB cold-starts room to breathe.
+    startCommand: gunicorn app:app --workers 2 --timeout 120
+
+    # ── Environment variables ────────────────────────────────────────────────
+    # Set these in the Render dashboard (or add them below as envVars).
+    # Never commit actual secrets here.
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: markethub-db      # must match the database service name below
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true       # Render auto-generates a secure random value
+      - key: CORS_ORIGINS
+        value: "*"                # update to your Vercel URL after first deploy
+
+# ── Postgres database ─────────────────────────────────────────────────────────
+databases:
+  - name: markethub-db
+    databaseName: markethub
+    user: markethub_user

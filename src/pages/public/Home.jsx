@@ -20,6 +20,8 @@ import { getProducts, getCategories } from "../../api/products";
 
 const Home = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
