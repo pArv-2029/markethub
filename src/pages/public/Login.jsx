@@ -165,11 +165,6 @@ const Login = () => {
             </div>
           )}
 
-          {/* HINT TEXT (for demo purposes) */}
-          <p className="text-xs text-text-secondary text-center bg-primary-light rounded-md px-3 py-2">
-            💡 Demo vendor: <strong>vendor@markethub.test</strong> / <strong>password123</strong>
-          </p>
-
           {/* SUBMIT BUTTON */}
           {/* `loading` prop shows a spinner and disables the button while submitting */}
           <Button

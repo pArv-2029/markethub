@@ -26,6 +26,7 @@ from flask_jwt_extended import (
     get_jwt_identity,
 )
 from models.user import db, User
+from models.vendor import VendorProfile
 
 # Register this Blueprint with url_prefix='/auth' in app.py
 auth = Blueprint('auth', __name__, url_prefix='/auth')
@@ -100,7 +101,23 @@ def register():
     user.set_password(password)   # hashes with werkzeug pbkdf2
 
     db.session.add(user)
-    db.session.commit()
+    db.session.commit()   # commit first so user.id is populated
+
+    # ── Auto-create a pending vendor profile for vendor registrations ──────────
+    # Without this row, _require_vendor() returns vendor=None and every
+    # /vendor/* endpoint returns 403 immediately after registration.
+    # status='pending' puts the vendor in the admin approval queue —
+    # they cannot access vendor routes until an admin sets status='approved'.
+    if role == 'vendor':
+        profile = VendorProfile(
+            user_id=user.id,
+            shop_name=f"{username}'s Shop",   # placeholder — editable in profile
+            shop_description='',
+            category='General',
+            status='pending',
+        )
+        db.session.add(profile)
+        db.session.commit()
 
     return _token_response(user), 201
 
